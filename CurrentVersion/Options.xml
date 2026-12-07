@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <options>
-	<option ID="OptionsModEditBlacklist" DisplayText="Edit Stop Autogetting List" Requires="OptionAutomationAdvancedOptions==Yes" Category="Autoget" Type="Button" OnClick="XRL.World.Parts.EditBlacklists.EditAutoget" SearchKeywords="Edit Autoget Blacklist Stop Autogetting"/>
-	<option ID="OptionsModEditScraplist" DisplayText="Edit Consider Scrap List" Requires="OptionAutomationAdvancedOptions==Yes" Category="Autoget" Type="Button" OnClick="XRL.World.Parts.EditBlacklists.EditScrap" SearchKeywords="Autoget Edit Consider Scrap Blacklist Edit Scrap"/>
+	<option ID="OptionsModEditBlacklist" DisplayText="{{cloudy|Edit}} {{shimmering|Blacklists}} Edit Stop Autogetting List" Requires="OptionAutomationAdvancedOptions==Yes" Category="Autoget" Type="Button" OnClick="XRL.World.Parts.EditBlacklists.EditAutoget" SearchKeywords="Edit Autoget Blacklist Stop Autogetting"/>
+	<option ID="OptionsModEditScraplist" DisplayText="{{cloudy|Edit}} {{shimmering|Blacklists}} Edit Consider Scrap List" Requires="OptionAutomationAdvancedOptions==Yes" Category="Autoget" Type="Button" OnClick="XRL.World.Parts.EditBlacklists.EditScrap" SearchKeywords="Autoget Edit Consider Scrap Blacklist Edit Scrap"/>
 </options>

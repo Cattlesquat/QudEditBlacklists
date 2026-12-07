@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <commands>
-	<command ID="WeightSorterModCmdToggleSort" DisplayText="{{cloudy|Weight}} {{shimmering|Sorter}} - Quick Weight Sort Toggle Key" Category="Menus" Layer="Menus" Auto="DownPass">
-		<keyboardBind Key="f1"/>
+	<command ID="EditBlacklistsModCmdEditBlacklist" DisplayText="{{cloudy|Edit}} {{shimmering|Blacklists}} - Edit 'Stop Autogetting' List" Category="Advanced Adventuring" Layer="Adventure" Auto="Down">
+		<keyboardBind Key="f7"/>
+	</command>
+	<command ID="EditBlacklistsModCmdEditScraplist" DisplayText="{{cloudy|Edit}} {{shimmering|Blacklists}} - Edit 'Stop Autogetting' List" Category="Advanced Adventuring" Layer="Adventure" Auto="Down">
+		<keyboardBind Key="f8"/>
 	</command>
 </commands>

@@ -8,6 +8,7 @@ using Qud.UI;
 using XRL.UI;
 using XRL.UI.Framework;
 using UnityEngine;
+using XRL.Core;
 
 namespace XRL.World.Parts
 {
@@ -158,17 +159,52 @@ namespace XRL.World.Parts
             return true;
         }
     }
-
-    public class EditBlacklists
+    
+    public class EditBlacklists : IPlayerSystem
     {
         public static async void EditAutoget()
         {
             await AutogetBlacklistHELPER.Edit();
         }
-        
+
         public static async void EditScrap()
         {
             await Tinkering_DisassembleHELPER.Edit();
+        }
+
+        public override void RegisterPlayer(GameObject Player, IEventRegistrar Registrar)
+        {
+            Registrar.Register(CommandEvent.ID);
+        }
+
+        public override bool HandleEvent(CommandEvent E)
+        {
+            if (E.Command == "EditBlacklistsModCmdEditBlacklist")
+            {
+                EditAutoget();
+            } else if (E.Command == "EditBlacklistsModCmdEditScraplist")
+            {
+                EditScrap();
+            }
+
+            return base.HandleEvent(E);
+        }
+    }
+    
+    /// <summary>
+    /// This badboy just bootstraps the system into the game
+    /// </summary>
+    [HasCallStartOfGameSession]
+    public class MODEditBlacklistsBootstrapper
+    {
+        [CallStartOfGameSession]
+        public static void Bootstrap()
+        {
+            var Game = XRLCore.Core?.Game;
+            if (Game != null)
+            {
+                Game.RequireSystem<EditBlacklists>();
+            }
         }
     }
 }
