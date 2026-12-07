@@ -15,6 +15,12 @@ namespace XRL.World.Parts
     {
         public static async Task<bool> Edit()
         {
+            if ((The.Game == null) || !The.Game.Running)
+            {
+                await Popup.ShowFailAsync("That option is only available while a game is running.");
+                return true;
+            }
+            
             Dictionary<string, string> Blueprints = new Dictionary<string, string>();
             foreach (var GameStateKey in The.Game.BooleanGameState.Keys)
             {
@@ -51,13 +57,101 @@ namespace XRL.World.Parts
                 RespectOptionNewlines: true
                 );
             
-            Messages.MessageQueue.AddPlayerMessage("Choice: " + Choice);
-            UnityEngine.Debug.Log("Choice: " + Choice);
-            
             if (Choice >= 0)
             {
                 LastChoice = Choice;
                 The.Game.SetBooleanGameState(Blueprints[BlueprintList[Choice]], !The.Game.GetBooleanGameState(Blueprints[BlueprintList[Choice]]));
+                goto again;
+            }
+
+            return true;
+        }
+    }
+
+    public class Tinkering_DisassembleHELPER
+    {
+        /// <summary>
+        /// Puts Humpty Dumpty back together again to get a display name
+        /// </summary>
+        /// <param name="Scrappable">Blueprint+ModThis+ModThat+ModEtc</param>
+        /// <param name="StripColor">with or without color</param>
+        /// <returns>Display name from a Blueprint+ModsProfile</returns>
+        public static string GetModdedDisplayName(string Scrappable, bool StripColor = false)
+        {
+            string[] Keys = Scrappable.Split('+');
+            
+            GameObject Sample = GameObject.CreateSample(Keys[0]);
+            if (Sample == null) return Scrappable;
+
+            try
+            {
+                foreach (string Mod in Keys.Skip(1))
+                {
+                    Type Type = ModManager.ResolveType("XRL.World.Parts." + Mod);
+                    if (Type != null && Activator.CreateInstance(Type) is IPart Part)
+                    {
+                        Sample.AddPart(Part);
+                    }
+                }
+
+                return Sample.GetDisplayName(
+                    AsIfKnown: true,
+                    Stripped: StripColor,
+                    Short: true
+                );
+            }
+            finally
+            {
+                Sample.Obliterate();
+            }
+        }
+        
+        public static async Task<bool> Edit()
+        {
+            if ((The.Game == null) || !The.Game.Running)
+            {
+                await Popup.ShowFailAsync("That option is only available while a game is running.");
+                return true;
+            }
+            
+            Dictionary<string, string> Scrappables = new Dictionary<string, string>();
+            foreach (var GameStateKey in The.Game.BooleanGameState.Keys)
+            {
+                if (!GameStateKey.StartsWith("ScrapToggle_")) continue;
+                var ToggleKey = GameStateKey.Substring("ScrapToggle_".Length);
+                if (!ToggleKey.IsNullOrEmpty())
+                {
+                    Scrappables[ToggleKey] = GameStateKey;
+                }
+            }
+            
+            int LastChoice = 0;
+
+            List<string> Options = new List<string>();
+            List<string> ScrappableList = new List<string>();
+
+            again:
+            Options.Clear();
+            ScrappableList.Clear();
+            foreach (var (Scrappable, GameStateKey) in Scrappables)
+            {
+                Options.Add(GetModdedDisplayName(Scrappable) + " | " + (The.Game.GetBooleanGameState(GameStateKey) ? "{{Y|consider scrap}}" : "{{K|not scrap}}"));
+                ScrappableList.Add(Scrappable);
+            }
+            int Choice = await Popup.PickOptionAsync(
+                Title: "Toggle Consider Scrap Filters", 
+                Options: Options,
+                Spacing: 1,
+                MaxWidth: 74,
+                AllowEscape: true,
+                DefaultSelected: LastChoice,
+                RespectOptionNewlines: true
+            );
+            
+            if (Choice >= 0)
+            {
+                LastChoice = Choice;
+                The.Game.SetBooleanGameState(Scrappables[ScrappableList[Choice]], !The.Game.GetBooleanGameState(Scrappables[ScrappableList[Choice]]));
                 goto again;
             }
 
@@ -70,55 +164,11 @@ namespace XRL.World.Parts
         public static async void EditAutoget()
         {
             await AutogetBlacklistHELPER.Edit();
-            //await Popup.ShowAsync("Autoget");
         }
         
         public static async void EditScrap()
         {
-            //if (!Options.ModernUI)
-            //{
-            //    XRL.UI.KeyMappingUI.Show();
-            //    return false;
-            //}
-            //
-            //return await instance.KeybindsMenu();
-            await Popup.ShowAsync("Scrap");
+            await Tinkering_DisassembleHELPER.Edit();
         }
     }
-
-    /*
-    [Qud.UI.OptionsUIPlugin]
-    public class CattlesquatEditBlacklists : Qud.UI.IOptionsUIPlugin
-    {
-        private OptionsScreen TheScreen;
-        
-        public static MenuOption CMD_EDIT_BLACKLISTS = new MenuOption
-        {
-            Id = "ModCmdEditBlacklists",
-            InputCommand = "ModCmdEditBlacklists",
-            Description = "Edit Blacklists", 
-        };
-        
-        public static List<MenuOption> extendedMenuOptions = new List<MenuOption>
-        {
-            OptionsScreen.NAVIGATE_OPTION,
-            OptionsScreen.COLLAPSE_ALL,
-            OptionsScreen.EXPAND_ALL,
-            OptionsScreen.SELECT_OPTION,
-            CMD_EDIT_BLACKLISTS,
-            OptionsScreen.HELP_TEXT,
-        };
-
-        public override void Init()
-        {
-        }
-        
-        public override IReadOnlyList<MenuOption> UpdateMenuBars(OptionsScreen Screen, IReadOnlyList<MenuOption> OriginalMenuOptions)
-        {
-            return extendedMenuOptions;
-        }
-        
-        
-    }
-    */
 }
