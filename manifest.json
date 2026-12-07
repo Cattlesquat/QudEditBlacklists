@@ -1,0 +1,20 @@
+{
+  "id": "editblacklists",
+  "title": "{{cloudy|Edit}} {{shimmering|Blacklists}}",
+  "author": "{{ubernostrum|Cattlesquat}}",
+  "description": "Allows centralized editing of your Autoget Blacklists and Consider Scrap lists. Icon by Good Ware, FlatIcon.com",
+  "tags": "",
+  "version": "1.0.0",
+  "previewImage": "preview.png",
+
+  "Directories": [
+    {
+      "Path": "/CurrentVersion/",
+      "Build": ">=2.0.212.30"
+    },
+    {
+      "Path": "/OldVersions/",
+      "Build": "<2.0.212.30"
+    }
+    ]
+}
